@@ -1,0 +1,31 @@
+# Local Postgres for EQ (client configs, draft-job artifacts, EQ-written
+# article ids). Port 5436 on loopback only: 5432 is a host Postgres, 5433/
+# 5434/5435 belong to other local services (charon, cerberus, calliope).
+#
+#   docker compose up -d
+#   DATABASE_URL=postgresql://eq:eq@127.0.0.1:5436/eq_ce
+#   npx prisma migrate deploy
+#
+# Use 127.0.0.1, not localhost, in DATABASE_URL: on Windows "localhost"
+# tries IPv6 first and each new connection can stall past Prisma's
+# 2-second transaction wait.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eq-ce-postgres
+    environment:
+      POSTGRES_USER: eq
+      POSTGRES_PASSWORD: eq
+      POSTGRES_DB: eq_ce
+    ports:
+      - '127.0.0.1:5436:5432'
+    volumes:
+      - eq-ce-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U eq -d eq_ce']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  eq-ce-pgdata:

@@ -149,6 +149,7 @@ The schema is code-first; a dev boot writes it to `src/schema.gql`
 
 ```bash
 npm install
+docker compose up -d          # local Postgres on 127.0.0.1:5436 (see docker-compose.yml)
 cp .env.example .env          # fill in Cerberus, Calliope, DATABASE_URL, LLM, SearXNG
 npx prisma migrate deploy     # one baseline migration
 npm run start:dev             # API (+ dashboard at / when ui/dist exists)
