@@ -1,0 +1,18 @@
+# Build-context hygiene — keeps the build small and deterministic.
+# (The Dockerfile copies explicit paths only; this guards the context
+# itself and speeds up the docker build transfer.)
+.git
+node_modules
+dist
+ui/node_modules
+ui/dist
+coverage
+.env
+.env.*
+!.env.example
+*.log
+docs
+.claude
+
+# npm auth token: passed to the build as a secret, never part of the build context
+/.npmrc

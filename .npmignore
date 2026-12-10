@@ -1,0 +1,83 @@
+# .npmignore — files NOT shipped to the @timonics/eq-ce npm package.
+#
+# The package is the operator CLI (dist/eq-ce/), not the NestJS service.
+# Anything that's not the compiled CLI or docs is excluded.
+
+# Source TypeScript (consumers should not see our source)
+src/
+
+# Tests
+test/
+**/*.spec.ts
+**/*.test.ts
+coverage/
+
+# Build artifacts that aren't the CLI
+dist/main.js
+dist/main.js.map
+dist/main.d.ts
+dist/app.module.js
+dist/app.module.js.map
+dist/app.module.d.ts
+dist/benchmark/
+dist/benchmark/**
+dist/common/
+dist/common/**
+dist/config/
+dist/config/**
+dist/health/
+dist/health/**
+dist/logging/
+dist/logging/**
+dist/prisma/
+dist/prisma/**
+dist/main.ts.buildinfo
+
+# Local environment / secrets — never ship
+.env
+.env.local
+.env.bak.*
+*.key
+*.pem
+
+# Operator's local data
+.eq-ce/
+node_modules/
+.cache/
+
+# Git + IDE
+.git/
+.gitignore
+.gitattributes
+.husky/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# CI / pipeline
+.github/
+
+# Repo-level tooling
+docker-compose.yml
+prisma/
+scripts/
+gen_pkce.js
+graphql_*.js
+list_tools.js
+probe-mcp.js
+refresh_token.js
+sites_test.js
+smoke-mcp-adapter.js
+smoke_test.js
+token_test.js
+trade_code.js
+
+# Probe config
+.kimi-code/
+
+# Editor scratch
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

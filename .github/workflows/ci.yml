@@ -1,0 +1,160 @@
+# eq-ce CI — a gated pipeline (GitHub Actions `needs:` is the flow):
+#
+#   verify (lint · unit tests · API build · UI build)
+#     ├─→ searxng-smoke  (live SearXNG + the compiled search adapter)
+#     └─→ docker         (image build · Trivy scan · container smoke · push to GHCR on main)
+#
+# Same shape as the other Timonics services (calliope): a red verify stops
+# everything downstream, and only main pushes an image.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  NODE_VERSION: '22'
+
+jobs:
+  verify:
+    name: lint · unit · build (API + UI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --maxWorkers=2
+
+      - name: Build API + CLI
+        run: npm run build
+
+      - name: Build UI (dashboard)
+        working-directory: ui
+        run: npm ci && npm run build
+
+      - name: No former-owner integrations
+        # EQ integrates only Cerberus (auth) and Calliope (content). Fail if a
+        # former-owner service name creeps back into code, scripts or the schema.
+        run: |
+          if git grep -inwE 'muse|mercury|wazobia|wazobiatech|prognosite|dolos|thoth|nexus|krisis|moira' -- src ui/src scripts prisma; then
+            echo "::error::Former-owner integration reference found (see above)"
+            exit 1
+          fi
+
+  searxng-smoke:
+    name: SearXNG search smoke
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci && npx prisma generate && npm run build
+
+      - name: Boot SearXNG with the repo settings (JSON API on, limiter off)
+        run: |
+          docker run -d --name searxng \
+            -v "$GITHUB_WORKSPACE/infra/searxng/settings.yml:/etc/searxng/settings.yml:ro" \
+            -e SEARXNG_SECRET=ci-smoke-not-a-real-secret -p 8080:8080 searxng/searxng:latest
+          curl -s --retry 30 --retry-delay 2 --retry-all-errors --retry-connrefused \
+            "http://localhost:8080/search?q=ping&format=json" -o /dev/null
+
+      - name: Run the compiled SearxngSearchAdapter against it
+        run: SEARXNG_BASE_URL=http://localhost:8080 node scripts/ci-searxng-smoke.mjs
+
+  docker:
+    name: image build · scan · smoke · push (GHCR)
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/timonics/editorial-quality
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix=
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: |
+            ghcr.io/timonics/editorial-quality:ci
+            ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/timonics/editorial-quality:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Container smoke (API boots, health + dashboard answer)
+        # Present-but-unreachable endpoints: env.schema.ts checks presence, not
+        # reachability, at boot. HOST=0.0.0.0 only so the published port reaches
+        # the listener for the smoke; deployments keep the loopback default.
+        run: |
+          docker run -d --name eq-ce-smoke -p 3000:3000 \
+            -e CERBERUS_JWKS_URL=https://127.0.0.1:9/.well-known/jwks.json \
+            -e CERBERUS_TOKEN_URL=https://127.0.0.1:9/v1/oauth/token \
+            -e CALLIOPE_BASE_URL=https://127.0.0.1:9 \
+            -e DATABASE_URL=postgresql://smoke:smoke@127.0.0.1:9/eq_ce \
+            -e HOST=0.0.0.0 \
+            ghcr.io/timonics/editorial-quality:ci
+          curl -sf --retry 30 --retry-delay 2 --retry-all-errors --retry-connrefused http://localhost:3000/health | grep -q '"ok"' \
+            || { docker logs eq-ce-smoke; exit 1; }
+          curl -sf http://localhost:3000/ | grep -q 'id="root"' || { echo "dashboard not served"; docker logs eq-ce-smoke; exit 1; }
+
+      - name: Push image
+        if: github.event_name == 'push'
+        run: |
+          for tag in $(echo "${{ steps.meta.outputs.tags }}"); do docker push "$tag"; done

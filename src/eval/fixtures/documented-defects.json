@@ -1,0 +1,137 @@
+{
+  "$comment": "External-review defects (2026-10 GTA 6 unlock drafts), encoded per fixture. Only defects actually present in the fixture body are listed. status values: 'expected-caught' = a deterministic checker flags it today and the spec asserts it; 'known-missed' = the defect IS present in the body and the named deterministic checker SHOULD flag it (per the review), but currently does NOT — the spec asserts it stays flagged-as-missed so a checker improvement flips this file and the gate, not silently; 'manual-llm' = semantic, tracked in the report as NEEDS-LLM-VERIFIER (human spot-check queue), not deterministically asserted.",
+  "gta-unlock-1.md": [
+    {
+      "id": "d4",
+      "description": "Final paragraph is a tidy closer/tradeoff flourish ('The remaining question is whether Xbox mirrors the staggered rollout... Either outcome leaves the PlayStation numbers as the cleanest read...').",
+      "checker": "structural",
+      "status": "known-missed"
+    },
+    {
+      "id": "m2",
+      "description": "Variant of the same-instant fallacy: 'A player in Miami waits for the clock to roll. A player in Phoenix is already inside the world three hours earlier.' Everyone unlocks at the same instant; Phoenix is not three hours earlier.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    },
+    {
+      "id": "m5",
+      "description": "UK section false balance: presents the 05:00-UTC-reading and midnight-local-reading as equally open ('both readings sit in circulation, and no single UK time is being treated as fact'), though store trackers cited point to 00:00 GMT.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    }
+  ],
+  "gta-unlock-2.md": [
+    {
+      "id": "d1",
+      "description": "Stock padding phrase 'A practical note' appears as the H2 'A practical note on pre-load' (the other two d1 phrases are NOT present in this draft).",
+      "checker": "banned-phrase",
+      "status": "expected-caught"
+    },
+    {
+      "id": "d2",
+      "description": "Mirror construction with em-dash boundary: 'the absence on Xbox is not necessarily a sign of a delay — but it does mean Series X|S players have no authoritative local unlock time to point at yet.'",
+      "checker": "mirror-regex",
+      "status": "expected-caught"
+    },
+    {
+      "id": "d3",
+      "description": "Rockstar-hasn't-confirmed hedge repeated ~5x in paraphrased forms ('staying conspicuously quiet', 'has not been publicly closed', 'has not put out a line', 'has not been confirmed by Rockstar either', 'has not happened yet') — no identical 8-word window occurs 3x, so the shingle check does not fire.",
+      "checker": "repetition",
+      "status": "known-missed"
+    },
+    {
+      "id": "d4",
+      "description": "Final paragraph is a tidy closer flourish ('The real story here is the silence... anyone with a launch-night plan is currently betting on a database, not a press release.').",
+      "checker": "structural",
+      "status": "known-missed"
+    },
+    {
+      "id": "m5",
+      "description": "UK section false balance: 'Reports on the UK unlock time conflict... treat any British unlock time as a best guess from store listings rather than a published fact' — presents both readings as equally plausible though PCMag's regional breakdown says 00:00 GMT.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    }
+  ],
+  "gta-unlock-3.md": [
+    {
+      "id": "d1",
+      "description": "Stock padding phrase 'The catch:' opens the second paragraph.",
+      "checker": "banned-phrase",
+      "status": "expected-caught"
+    },
+    {
+      "id": "d3",
+      "description": "Rockstar-hasn't-confirmed hedge repeated ~3-4x in paraphrased forms ('Rockstar has not confirmed an official unlock time anywhere', 'Rockstar has not published a confirmed unlock time', 'no unlock hour', 'an answer Rockstar has not given').",
+      "checker": "repetition",
+      "status": "known-missed"
+    },
+    {
+      "id": "d4",
+      "description": "Final paragraph is a tidy closer ('The single most useful thing a US player can do right now is pin the PlayStation Store product page...').",
+      "checker": "structural",
+      "status": "known-missed"
+    },
+    {
+      "id": "m5",
+      "description": "UK section false balance: 'treat both as plausible' — presents the 00:00 GMT and 05:00 GMT readings as equally plausible interpretations of the same store metadata.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    }
+  ],
+  "gta-unlock-4.md": [
+    {
+      "id": "d1",
+      "description": "All three stock padding phrases appear: 'For what it's worth' (para 2), 'A practical note on that Mountain row' (Mountain-row aside), 'The one thing worth planning around' (final H2).",
+      "checker": "banned-phrase",
+      "status": "expected-caught"
+    },
+    {
+      "id": "d2",
+      "description": "Mirror construction with em-dash boundary: 'the practical planning question isn't East Coast versus West Coast — it's whether you're the kind of person who stays up until midnight...'",
+      "checker": "mirror-regex",
+      "status": "expected-caught"
+    },
+    {
+      "id": "d3",
+      "description": "Rockstar-has(n't)-confirmed hedge repeated ~4x ('Rockstar itself has not confirmed an unlock hour for any region', 'The release date is confirmed; the minute-by-minute unlock is not', 'Rockstar has not published an unlock time', 'exact hour to be confirmed').",
+      "checker": "repetition",
+      "status": "known-missed"
+    },
+    {
+      "id": "d4",
+      "description": "Final paragraph is a tradeoff-flourish closer ('...a tradeoff that's mostly a bragging-rights distinction once the servers settle into November 19').",
+      "checker": "structural",
+      "status": "known-missed"
+    },
+    {
+      "id": "m1",
+      "description": "Lead contradicts its own table: lead says the 05:00 UTC stamp 'puts every continental US time zone somewhere on the evening of November 18'; the table shows Eastern unlocking at 12:00 a.m. on November 19.",
+      "checker": "lead-closing-drift",
+      "status": "manual-llm"
+    },
+    {
+      "id": "m2",
+      "description": "Closing factual errors: 'The East Coast and Central zones get a clean midnight-on-Thursday moment' (Central is 11 p.m.), and 'Mountain and Pacific players technically get the game three hours earlier than everyone else' (everyone unlocks at the same instant).",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    },
+    {
+      "id": "m3",
+      "description": "Xbox local-midnight inference doesn't follow: claims past Xbox behavior 'would put US Xbox players at the same 12:00 a.m. ET / 11 p.m. CT / 10 p.m. MT / 9 p.m. PT map' — that map is the PSN simultaneous-stamp map, not a local-midnight map.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    },
+    {
+      "id": "m4",
+      "description": "Pre-load (confirmed by the Businesswire release: 'digital pre-loading a week before launch', Nov 12) is filed under the 'What is not confirmed' section as if it were unconfirmed.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    },
+    {
+      "id": "m5",
+      "description": "UK section false balance: presents the simultaneous-05:00-UTC and midnight-local readings of the same metadata as equally valid ('the safest framing is \"early morning of November 19, exact hour to be confirmed\"') without flagging that the two readings are mutually exclusive.",
+      "checker": "manual-llm",
+      "status": "manual-llm"
+    }
+  ]
+}

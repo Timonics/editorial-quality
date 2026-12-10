@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Articles eq-ce itself wrote into the content service. A writer's persona is
+// built from the writer's own work only, so these are excluded from it.
+model GeneratedPost {
+  postUuid  String   @id @map("post_uuid")
+  tenantId  String   @map("tenant_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("generated_posts")
+}
+
+// A named binding of a client (e.g. "acme") to a Cerberus organization (tenant_id) and a
+// Calliope blog (blog_uuid). Managed through setClientConfig. Each blog/site has its OWN LLM
+// and Cerberus app (all fields nullable — unset means "fall back to the deployment default").
+// Secrets (LLM API key, Cerberus app secret) are AES-GCM encrypted with EQCE_SECRETS_KEY.
+// A blog belongs to one client per tenant.
+model ClientConfig {
+  clientKey           String   @id @map("client_key")
+  tenantId            String   @map("tenant_id")
+  blogUuid            String   @map("blog_uuid")
+  domain              String
+  llmProvider         String?  @map("llm_provider")
+  llmModel            String?  @map("llm_model")
+  llmBaseUrl          String?  @map("llm_base_url")
+  llmApiKeyEncrypted  String?  @map("llm_api_key_encrypted")
+  /// The client's own Cerberus app (client_credentials) EQ calls Calliope as; needs content:write.
+  cerberusAppId       String?  @map("cerberus_app_id")
+  cerberusAppSecretEncrypted String? @map("cerberus_app_secret_encrypted")
+  createdBy           String?  @map("created_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, blogUuid])
+  @@index([tenantId])
+  @@index([blogUuid])
+  @@index([domain])
+  @@map("client_configs")
+}
+
+/// Intermediate pipeline artifacts (today: the completed research bundle) keyed
+/// per draft job — the resume seam when the write phase hits an LLM error and
+/// the B3 never-fail loop restarts the job: research is reused from here
+/// instead of re-run, so a multi-replica deployment resumes on any replica.
+/// Rows are deleted at job completion (clearArtifacts); for abandoned jobs the
+/// row's createdAt plus EQ_DRAFT_RESEARCH_CACHE_TTL_HOURS bounds reuse
+/// (enforced again at read time), and every successful save prunes rows past
+/// the TTL so the table stays bounded. Replaces the node-local disk mirror
+/// whenever DATABASE_URL is set; without a database the store falls back to
+/// ~/.eq-ce/cache/drafts (CLI/single-process modes).
+///
+/// TENANT-ISOLATION INVARIANT (deliberately not tenant-scoped — sentinel
+/// review WARN 2026-10-28): jobIds are randomUUID() minted per job inside
+/// DraftArticleUseCase (start()/runAndWait()) and are NEVER user-supplied;
+/// artifact methods are only called with those internally-minted ids. UUID
+/// collision across tenants is not a realistic concern, so (jobId, key)
+/// uniqueness is the isolation boundary. If a caller ever passes a
+/// user-controlled jobId into saveArtifact/getArtifact, this model MUST gain
+/// tenantId and be re-keyed @@id([tenantId, jobId, key]).
+model DraftJobArtifact {
+  jobId     String   @map("job_id")
+  key       String   @map("key")
+  data      Json     @map("data")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([jobId, key])
+  @@index([createdAt])
+  @@map("draft_job_artifacts")
+}

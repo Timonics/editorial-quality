@@ -1,0 +1,40 @@
+# SearXNG settings for EQ's search relay use case.
+# Consumed by the CI "SearXNG search smoke" job (.github/workflows/ci.yml), which
+# mounts this file into the official searxng/searxng image:
+#   docker run -v <repo>/infra/searxng/settings.yml:/etc/searxng/settings.yml ...
+# For a long-lived instance (so SEARXNG_BASE_URL works outside CI), run the
+# same image with the same mount on the deploy host.
+#
+# use_default_settings: true keeps the upstream engine registry and only
+# overrides what we explicitly state below — engine enable/disable lives in
+# the default config plus per-engine weighting, not here.
+use_default_settings: true
+
+server:
+  # Set via the SEARXNG_SECRET env var (compose substitutes it); never
+  # commit a real value here.
+  secret_key: ${SEARXNG_SECRET}
+  # Disabled ON PURPOSE: the limiter's bot detection blocks
+  # server-to-server JSON API calls (which is exactly EQ's drafting
+  # web_search). Safe only because compose binds this to loopback by
+  # default — do not expose the port publicly with the limiter off.
+  limiter: false
+  # Proxy images through SearXNG so result thumbnails don't leak client
+  # IPs (matters if the dashboard ever renders search result images).
+  image_proxy: true
+
+search:
+  # The JSON format is the whole point — EQ's SearxngSearchAdapter calls
+  # /search?q=...&format=json.
+  formats:
+    - html
+    - json
+
+outgoing:
+  # SearXNG fans a query out to multiple upstream engines; keep waits
+  # bounded so a hung engine can't stall the drafting tool loop (the
+  # adapter also applies its own 15s client timeout).
+  request_timeout: 10.0
+  pool_connections: 100
+  pool_maxsize: 10
+  useragent_suffix: "eq-ce-search/1.0"

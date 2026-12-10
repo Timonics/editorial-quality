@@ -1,0 +1,125 @@
+{
+  "name": "@timonics/eq-ce",
+  "version": "0.1.0",
+  "description": "Editorial Quality + Content Engine CLI — operator tool for the EQ-CE PoC.",
+  "main": "dist/eq-ce/cli.js",
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "lint": "eslint \"src/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "smoke:no-ai-hallmarks": "node scripts/smoke-test-no-ai-hallmarks.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Timonics/editorial-quality.git"
+  },
+  "keywords": [
+    "eq-ce",
+    "editorial-quality",
+    "content-engine",
+    "cli",
+    "operator-tool",
+    "calliope",
+    "cerberus",
+    "timonics"
+  ],
+  "author": {
+    "name": "Timonics"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Timonics/editorial-quality/issues"
+  },
+  "homepage": "https://github.com/Timonics/editorial-quality#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.116.0",
+    "@apollo/server": "^5.5.1",
+    "@as-integrations/express5": "^1.1.2",
+    "@google/genai": "^2.17.0",
+    "@nestjs/apollo": "^13.4.4",
+    "@nestjs/common": "^11.1.28",
+    "@nestjs/config": "^4.0.4",
+    "@nestjs/core": "^11.1.28",
+    "@nestjs/graphql": "^13.4.4",
+    "@nestjs/passport": "^11.0.5",
+    "@nestjs/platform-express": "^11.1.28",
+    "@nestjs/schedule": "^6.1.3",
+    "@prisma/client": "^6.19.3",
+    "@timonics/auth-guard": "^0.2.0",
+    "commander": "^4.1.1",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "graphql": "^16.14.2",
+    "jose": "^5.10.0",
+    "nestjs-pino": "^4.6.1",
+    "openai": "^7.4.0",
+    "passport-jwt": "^4.0.1",
+    "pino": "^10.3.1",
+    "pino-http": "^11.0.0",
+    "prisma": "^6.19.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@extractus/article-extractor": "^9.0.1",
+    "@nestjs/cli": "^11.0.23",
+    "@nestjs/schematics": "^11.1.0",
+    "@nestjs/testing": "^11.1.28",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.1.1",
+    "eslint": "^10.6.0",
+    "jest": "^30.4.2",
+    "pino-pretty": "^13.1.3",
+    "prettier": "^3.9.4",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.2.2",
+    "ts-jest": "^29.4.11",
+    "ts-loader": "^9.6.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.63.0"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "testEnvironment": "node"
+  },
+  "bin": {
+    "eq-ce": "dist/eq-ce/cli.js"
+  },
+  "overrides": {
+    "@graphql-tools/utils": "^12.0.4",
+    "multer": "2.5.0",
+    "deepmerge-ts": "8.0.2"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "files": [
+    "dist/eq-ce",
+    "README.md",
+    "LICENSE"
+  ]
+}
