@@ -6,6 +6,8 @@ import { PublishingModule } from '../publishing/publishing.module';
 import { ScoringModule } from '../scoring/scoring.module';
 import { PublishDraftUseCase } from '../publishing/application/use-cases/publish-draft.use-case';
 import { DraftArticleUseCase } from '../drafting/application/use-cases/draft-article.use-case';
+import { ManageClientConfigsUseCase } from '../client-configs/application/manage-client-configs.use-case';
+import { ClientCliModule } from './client.command';
 
 /**
  * The eq-ce CLI boots feature modules STANDALONE (without AppModule and its
@@ -19,6 +21,7 @@ const cliGraphs: Array<[string, Type<unknown>[], Type<unknown>]> = [
   ['ship / ship-folder', [LoggingModule, PublishingModule], PublishDraftUseCase],
   ['draft', [LoggingModule, DraftingModule], DraftArticleUseCase],
   ['score / calibrate-threshold / recalibrate-weights', [LoggingModule, ScoringModule], ScoringModule],
+  ['client-set / client-list', [ClientCliModule], ManageClientConfigsUseCase],
 ];
 
 describe('eq-ce CLI module graphs boot standalone', () => {

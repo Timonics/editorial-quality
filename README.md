@@ -168,6 +168,28 @@ reachable instance an open proxy. Publish it as
 `-p 127.0.0.1:8080:8080` (or on an internal network) and point
 `SEARXNG_BASE_URL` at that.
 
+### Provisioning a publication (e.g. WideAngle)
+
+Once Cerberus is bootstrapped (signing key, organization, admin key — see
+the Cerberus README, "First-run bootstrap"), one idempotent script wires a
+publication end to end:
+
+```bash
+npm run build
+CERBERUS_ADMIN_KEY=... node scripts/provision-publication.mjs \
+  --org-slug <org> --client-key wideangle --blog-name WideAngle --blog-slug wideangle \
+  --domain <public host> --author "<writer name>" --categories "A,B,C" \
+  --contact-email <ops address> --frontend-env ../wideangle/.env.local
+```
+
+It registers EQ's Cerberus app (`content:write`, bound to the org) unless
+`CERBERUS_APP_ID`/`CERBERUS_APP_SECRET` are already set, finds or creates
+the Calliope blog, authors and categories, writes the app credentials and
+`CALLIOPE_BLOG_ID` into `.env.local` (secrets go to files, never stdout),
+runs `eq-ce client-set`, and points the frontend's
+`WIDEANGLE_CALLIOPE_BASE_URL`/`WIDEANGLE_CALLIOPE_BLOG_ID` at the blog.
+Re-running it reuses everything that already exists.
+
 ## CLI
 
 ```bash
@@ -189,6 +211,7 @@ The CLI runs outside any client, so it uses the deployment defaults:
 | `feedback-submit` / `feedback` | Log / aggregate structured editor feedback |
 | `crawl` | Crawl an external author archive into a local writer corpus |
 | `logs` | List past run records |
+| `client-set <key>` / `client-list` | Operator provisioning of a client (org + blog + domain + Cerberus app) straight into the DB; app secret from `$EQ_CLIENT_CERBERUS_APP_SECRET` |
 | `verify`, `feedback-watch` | Stubs (exit code 4) |
 
 Full reference: [`docs/cli-reference.md`](docs/cli-reference.md).

@@ -30,6 +30,7 @@ import { scoreLifecycle } from './score.command';
 import { logsAction } from './logs.command';
 import { feedbackSubmitAction, feedbackCategoriesHelp } from './feedback-submit.command';
 import { feedbackAction } from './feedback.command';
+import { clientSetAction, clientListAction, CLIENT_APP_SECRET_ENV } from './client.command';
 
 // Load .env from cwd at startup so env-driven config is picked up
 // automatically. Idempotent; safe to call multiple times.
@@ -172,6 +173,23 @@ program
   .option('--out <path>', 'Write output to a file instead of stdout')
   .option('--workspace <path>', 'Override the run-log directory (default: ~/.eq-ce/runs)')
   .action(logsAction());
+
+// ---- eq-ce client-set / client-list (operator provisioning) ----
+// Registered after the common-flag loop: own flags only. Bypasses the
+// org:admin GraphQL mutation for first-time setup; see client.command.ts.
+program
+  .command('client-set <clientKey>')
+  .description('Create or update an EQ client (Cerberus org + Calliope blog) directly in the database.')
+  .option('--tenant <orgId>', 'Cerberus organization id (required when creating)')
+  .option('--blog <uuid>', 'Calliope blog id (required when creating)')
+  .option('--domain <host>', 'Public domain of the blog, e.g. wideangle.example.com (required when creating)')
+  .option('--cerberus-app-id <id>', `Cerberus app EQ writes as (secret read from ${CLIENT_APP_SECRET_ENV})`)
+  .action(clientSetAction());
+
+program
+  .command('client-list')
+  .description('List configured EQ clients (secrets are never shown).')
+  .action(clientListAction());
 
 // ---- eq-ce crawl (author-corpus crawler) ----
 // Thin wrapper that spawns scripts/crawl-author-corpus.mjs. The crawler is
